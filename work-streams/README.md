@@ -32,7 +32,7 @@ Files:
 - `~/.claude/work-streams-config.md` — one config file per machine. It holds the store's base
   path. Created once, after the proposal is confirmed.
 - The store, default `~/.claude/work-streams/` and configurable. One folder per project, one
-  folder per stream. Each stream holds `stream.md`, an optional `continuation.md`, and a
+  folder per stream. The project is the main repo, so a git worktree of it finds the same streams. Each stream holds `stream.md`, an optional `continuation.md`, and a
   `context/` folder. Every write is part of a wrap-up plan that is shown and confirmed first.
 - Repo files, only as part of that same confirmed plan. The wrap-up sweep can propose edits to
   files the stream lists as update targets, such as a cheatsheet or a README. It never edits a
@@ -65,7 +65,8 @@ moves on.
 Claude Code cannot run a model step at session end. So the skill cannot remind you by itself
 when a new session starts over parked work. The bundled `scripts/session-start-guard.py` closes
 that gap as a deterministic hook. On each session start it reads the config, lists the active
-streams for the current repo, and prints one line naming them. The harness injects that line as
+streams for the current repo, or for the main repo of the current worktree, and prints one line
+naming them. The harness injects that line as
 session context, and the skill's own triggers take over from there. No streams, no config, or
 any read problem all mean silence. The guard never writes anything.
 

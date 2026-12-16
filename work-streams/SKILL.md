@@ -39,8 +39,16 @@ Two companion files:
 
 - **The config file's location is fixed** at `~/.claude/work-streams-config.md`, never inside
   `<base>`. It is what says where `<base>` is, so it cannot live there.
+- **The repo root** is the main repo's folder, also from inside one of its git worktrees: the
+  parent of `git rev-parse --path-format=absolute --git-common-dir`. A worktree's own folder is
+  named after its branch, so using it would hide the project's streams. When that command does
+  not print a folder named `.git`, as in a submodule, use `git rev-parse --show-toplevel`.
 - **`<project-slug>`** is the repo root's folder name, lowercased. If the current directory is not
   inside a git repo, use the working directory's own folder name the same way.
+- **Compare repo paths by the folder they name, not by their spelling.** The same folder can be
+  written on Windows (`C:/work/repo`, `C:\work\repo`) and in a Linux sandbox that mounts it
+  (`/c/work/repo`). Treat `/<letter>/` as the drive `<letter>:/`, and ignore case and slash
+  direction for drive paths.
 - **`<stream-slug>`** is kebab-case and names the work, never a date. `archive` is reserved and
   can never be a stream slug.
 - **Cross-repo streams** are ordinary streams whose manifest lists more than one repo in `repos:`.
@@ -182,8 +190,10 @@ Draft, do not write — everything lands together at W5.
 **W3 — sweep the update targets.** For each entry in the manifest (or, with no stream, each
 obvious candidate in the repo):
 
-- Check the path still resolves. A target in a repo not currently checked out cannot be checked
-  from here — say so rather than passing or failing it. A dangling path is surfaced with a
+- Check the path still resolves, against the root of the checkout this session works in. That
+  root is `git rev-parse --show-toplevel`: the worktree when the session is in one, where its
+  edits are. A target in a repo not currently checked out or mounted cannot
+  be checked from here — say so rather than passing or failing it. A dangling path is surfaced with a
   proposed fix or removal, never silently skipped.
 - Judge whether this session's work belongs in it, and draft the edit if so.
 - A target that states what belongs in it, such as a header at its top, decides that question.

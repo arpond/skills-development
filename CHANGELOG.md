@@ -8,6 +8,12 @@ their own folder. Entries here point to them.
 Format: one heading per period, named by theme and dated by its start. Three fixed sections:
 Skills, Standards, Tooling. One line per item. Prose in the flavored mode of `ste-writing`.
 
+## Work streams from worktrees and sandboxes · 2026-12-16
+
+**Skills**
+- `work-streams`: finds a project's streams from a git worktree, and from a sandbox that mounts the
+  repo at a Linux path such as `/c/work/repo`.
+
 ## Jira MCP v2 tool names · 2026-11-17
 
 **Skills**

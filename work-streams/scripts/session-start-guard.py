@@ -13,7 +13,41 @@ it away from the real home directory.
 import json
 import os
 import re
+import subprocess
 import sys
+
+SANDBOX_DRIVE = re.compile(r"^/([A-Za-z])(?=/|$)")
+WINDOWS_DRIVE = re.compile(r"^[A-Za-z]:")
+
+
+def git(cwd, *args):
+    """git's output in cwd, or '' on any problem."""
+    try:
+        run = subprocess.run(
+            ["git", "-C", cwd, *args], capture_output=True, text=True, timeout=5
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return run.stdout.strip() if run.returncode == 0 else ""
+
+
+def repo_root(cwd):
+    """The main repo's folder, also from a worktree; cwd outside a repo."""
+    common = git(cwd, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    if os.path.basename(os.path.normpath(common)) == ".git":
+        return os.path.dirname(os.path.normpath(common))
+    return git(cwd, "rev-parse", "--show-toplevel") or cwd
+
+
+def path_key(path):
+    """A form of path that is equal for every spelling of one folder: a
+    Windows drive path and the /<drive>/ path a Linux sandbox mounts it at."""
+    path = os.path.expanduser(path.strip())
+    if not SANDBOX_DRIVE.match(path) and (os.name == "nt" or path.startswith("/")):
+        path = os.path.realpath(path)
+    path = SANDBOX_DRIVE.sub(lambda m: m.group(1) + ":", path.replace("\\", "/"))
+    path = path.rstrip("/") or "/"
+    return path.lower() if WINDOWS_DRIVE.match(path) else path
 
 
 def frontmatter(path):
@@ -47,9 +81,9 @@ def main():
         payload = json.load(sys.stdin)
     except Exception:
         payload = {}
-    cwd = payload.get("cwd") or os.getcwd()
-    slug = os.path.basename(os.path.normpath(cwd)).lower()
-    cwd_key = os.path.normcase(os.path.realpath(cwd))
+    root = repo_root(payload.get("cwd") or os.getcwd())
+    slug = os.path.basename(os.path.normpath(root)).lower()
+    cwd_key = path_key(root)
 
     found = []
     try:
@@ -73,7 +107,7 @@ def main():
             fm = frontmatter(manifest)
             repo_lines = re.findall(r"^\s*-\s*(.+?)\s*$", fm, re.M)
             repos_match = any(
-                os.path.normcase(os.path.realpath(os.path.expanduser(r))) == cwd_key
+                path_key(r) == cwd_key
                 for r in repo_lines
             )
             if not (repos_match or proj == slug):

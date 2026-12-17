@@ -8,6 +8,12 @@ their own folder. Entries here point to them.
 Format: one heading per period, named by theme and dated by its start. Three fixed sections:
 Skills, Standards, Tooling. One line per item. Prose in the flavored mode of `ste-writing`.
 
+## Jira tools in Docker sandboxes · 2026-12-17
+
+**Skills**
+- `plan-technical-jira-ticket` and `jira-ticket-audit`: name Jira tools without a server prefix,
+  and name the v1 tools a Docker sandbox has beside the v2 ones.
+
 ## Work streams from worktrees and sandboxes · 2026-12-16
 
 **Skills**

@@ -49,8 +49,9 @@ your project.
 
 - **A Jira MCP server, configured and authenticated** — a hard dependency. Every step relies on
   Jira MCP tools (`getJiraIssue`, `search`, `searchJiraIssuesUsingJql`,
-  `getJiraIssueRemoteIssueLinks`, and, only if the skill posts a report to the ticket,
-  `addOrEditJiraIssueComment`). Without one, the skill can only say so and point at whatever MCP
+  `getJiraIssueRemoteIssueLinks` or `listJiraIssueRemoteIssueLinks`, and, only if the skill posts
+  a report to the ticket, `addOrEditJiraIssueComment` or `addCommentToJiraIssue`). The names vary
+  with the Atlassian server version. Without one, the skill can only say so and point at whatever MCP
   setup docs exist in the environment (for example an `atlassian-mcp` skill, if installed).
 
 ## When it triggers

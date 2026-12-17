@@ -43,7 +43,8 @@ change how you write code after that.
 
 - **A Jira MCP server, configured and authenticated** — a hard dependency. Every step from ticket
   resolution onward relies on Jira MCP tools (`getJiraIssue`, `search`,
-  `getJiraIssueRemoteIssueLinks`, and so on). Without one, the skill can only say so and point at
+  `getJiraIssueRemoteIssueLinks` or `listJiraIssueRemoteIssueLinks`, and so on). The names vary
+  with the Atlassian server version. Without one, the skill can only say so and point at
   whatever MCP setup docs exist in the environment (for example an `atlassian-mcp` skill, if
   installed). Configure this before you expect this skill to trigger usefully.
 - **git**, in whatever repo(s) the skill explores — a soft dependency. Used for the

@@ -69,8 +69,12 @@ number.
 Accept whatever form the user gives: a bare key (`SD-4597`), a full Jira URL, or a plain
 description if they don't have the key handy ("that ticket about the export timing out").
 
-- If given a key or URL, extract the key and fetch it directly with `mcp__jira__getJiraIssue`.
-- If given only a description, use `mcp__jira__search` or `mcp__jira__searchJiraIssuesUsingJql`
+This skill names Jira tools by operation. The full tool name adds a prefix that depends on how the
+session registers the Atlassian server. For example, one session has `mcp__jira__getJiraIssue`,
+and a Docker sandbox has `mcp__mcp-gateway__getJiraIssue`.
+
+- If given a key or URL, extract the key and fetch it directly with `getJiraIssue`.
+- If given only a description, use `search` or `searchJiraIssuesUsingJql`
   to find candidates, and confirm the right one with the user before proceeding — don't guess
   among several plausible matches. If nothing turns up, say so and ask for more detail or the
   ticket key directly rather than guessing at a near-miss.
@@ -133,7 +137,8 @@ might carry context the core fields in Step 1 didn't already expose:
   quick read for anything that shapes scope or approach (and feeds Step 3's repo-scope read if it
   points at work in another project), but doesn't need the status check Step 1 gives blockers.
 - **Remote/web links** (a Confluence spec, a design doc, a GitHub PR, a Slack thread — returned
-  by `mcp__jira__getJiraIssueRemoteIssueLinks`, or just a plain URL sitting in the description or
+  by `getJiraIssueRemoteIssueLinks` (or `listJiraIssueRemoteIssueLinks` through `executeRead`, on
+  servers that have that instead), or just a plain URL sitting in the description or
   a comment): fetch and read these too. Acceptance criteria and design detail often live in a
   linked doc rather than the ticket body itself, so skipping these risks building Step 3's
   understanding on an incomplete picture.
@@ -406,8 +411,10 @@ code.
    that only exists in this conversation is lost the moment the session ends, while a plan posted
    as a Jira comment survives for whoever picks the ticket up next, including a future session of
    this same skill.
-3. Offer to post it (e.g. as a comment via `mcp__jira__addOrEditJiraIssueComment`) as the natural
-   next step.
+3. Offer to post it as a comment as the natural next step. The tool is `addOrEditJiraIssueComment`
+   where the server has it, or else `addCommentToJiraIssue`, as in a Docker sandbox. The second
+   adds a comment but cannot edit one. To correct a comment that comes back wrong, use a session
+   that has the first.
 4. Treat posting as a write to shared state like any other: confirm the content with the user
    before posting. Don't post automatically just because a plan now exists.
 

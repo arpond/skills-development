@@ -47,10 +47,13 @@ recommendation with nothing else to choose between needs no number.
 ## Step 1: Resolve the ticket
 
 Accept a bare key (`SD-4597`), a full Jira URL, or a plain description if the user doesn't have
-the key handy. If given a key or URL, fetch it directly with `mcp__jira__getJiraIssue`. If given
-only a description, find candidates with `mcp__jira__search` or
-`mcp__jira__searchJiraIssuesUsingJql`. Confirm the right one with the user before proceeding;
-don't guess among several plausible matches.
+the key handy. If given a key or URL, fetch it directly with `getJiraIssue`. If given only a
+description, find candidates with `search` or `searchJiraIssuesUsingJql`. Confirm the right one
+with the user before proceeding; don't guess among several plausible matches.
+
+This skill names Jira tools by operation. The full tool name adds a prefix that depends on how the
+session registers the Atlassian server. For example, one session has `mcp__jira__getJiraIssue`,
+and a Docker sandbox has `mcp__mcp-gateway__getJiraIssue`.
 
 If the Jira MCP tools aren't available or auth fails, say so plainly. Don't fabricate ticket
 contents from the key alone. Point at whatever MCP setup docs exist in this environment (e.g. an
@@ -75,8 +78,9 @@ Pull everything that bears on whether the ticket, as written, is fit to hand to 
   resolved.
 - **Parent epic**, if any — its summary/description gives the "why" a terse ticket often omits,
   and its full list of child tickets is what the epic-linkage check in Step 3 compares against.
-- **Remote links** (Confluence spec, design doc, PR) via `mcp__jira__getJiraIssueRemoteIssueLinks`
-  or plain URLs in the text — read for content that should have been folded into the ticket itself
+- **Remote links** (Confluence spec, design doc, PR) via `getJiraIssueRemoteIssueLinks` (or
+  `listJiraIssueRemoteIssueLinks` through `executeRead`, on servers that have that instead), or
+  plain URLs in the text — read for content that should have been folded into the ticket itself
   but wasn't (a sign of a gap, not just a nice-to-have reference).
 
 **Stage expectations.** Different teams fill in different fields (a "Codebases" section, a
@@ -204,7 +208,7 @@ If the ticket has a parent epic, list its sibling tickets and check whether this
 - references a concept (a feature name, a component) that another sibling ticket also touches,
   without either ticket cross-referencing the other.
 
-Use `mcp__jira__searchJiraIssuesUsingJql` scoped to the epic (`"Epic Link" = <epic-key>` or the
+Use `searchJiraIssuesUsingJql` scoped to the epic (`"Epic Link" = <epic-key>` or the
 epic's own linked-issues list, whichever the Jira instance uses) to enumerate siblings. Don't
 rely on the parent epic's description alone, since it may not list every child. If the ticket has
 no parent epic at all, say so as the verdict for this dimension. "No epic" is neither
